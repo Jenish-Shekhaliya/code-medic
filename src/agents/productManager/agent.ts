@@ -82,15 +82,23 @@ async function analyzeTicket(ticket: TicketRow): Promise<HandoffDecision> {
     throw new Error("Empty response from Product Manager Agent");
   }
 
-  // Parse JSON response
+  const jsonStr = extractJsonFromResponse(content);
+
   try {
-    const raw = JSON.parse(content) as Record<string, unknown>;
-    // Ensure ticket_id is set
+    const raw = JSON.parse(jsonStr) as Record<string, unknown>;
     raw.ticket_id = ticket.id;
     return normalizeHandoffDecision(raw);
   } catch (err) {
     throw new Error(`Invalid JSON from Product Manager Agent: ${err}`);
   }
+}
+
+/** Strip markdown code fence (e.g. ```json ... ```) if present, then return trim */
+function extractJsonFromResponse(content: string): string {
+  const trimmed = content.trim();
+  const codeBlock = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/;
+  const match = trimmed.match(codeBlock);
+  return match ? match[1].trim() : trimmed;
 }
 
 /**

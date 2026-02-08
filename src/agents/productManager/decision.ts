@@ -1,11 +1,6 @@
-export type HandoffDecision = {
-  ticket_id: string;
-  priority: "critical" | "high" | "medium" | "low";
-  urgency: "immediate" | "today" | "this_week" | "next_sprint";
-  assigned_to: "backend" | "frontend" | "qa";
-  context_for_assignee: string;
-  reasoning: string;
-};
+import type { HandoffDecision } from "../../contracts/decision";
+
+export type { HandoffDecision };
 
 export function normalizeHandoffDecision(raw: Record<string, unknown>): HandoffDecision {
   const validPriorities = ["critical", "high", "medium", "low"];

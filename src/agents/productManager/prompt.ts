@@ -8,10 +8,10 @@ Your job:
 - Provide clear context and guidance for the assignee
 
 Rules:
-- Output ONLY valid JSON
-- Follow the HandoffDecision schema exactly
-- Be decisive but provide reasoning
-- Consider the suspected_area, confidence, and ticket type
+- Output ONLY a single valid JSON object (no markdown, no code fences, no extra text)
+- Follow the HandoffDecision schema exactly — include every field
+- Be decisive but provide reasoning in the reasoning field
+- Consider the suspected_area, confidence, and ticket type when assigning
 
 Analysis Guidelines:
 - priority:

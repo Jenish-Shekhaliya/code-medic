@@ -13,6 +13,21 @@ function getPool(): pg.Pool {
   return pool;
 }
 
+/** Normalize JSONB repro_steps to string[] (handles null, object, or array from pg) */
+function normalizeReproSteps(value: unknown): string[] {
+  if (value == null) return [];
+  if (Array.isArray(value)) return value.map(String);
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 /** Normalize LLM output to match Ticket + DB schema (e.g. suspected_area array → single value, confidence string → number). */
 export function normalizeTicket(raw: Record<string, unknown>): Ticket {
   const suspected_area = Array.isArray(raw.suspected_area)
@@ -101,9 +116,7 @@ export async function getTicketById(ticketId: string): Promise<TicketRow | null>
     summary: row.summary,
     type: row.type,
     suspected_area: row.suspected_area,
-    repro_steps: typeof row.repro_steps === 'string'
-      ? JSON.parse(row.repro_steps)
-      : row.repro_steps,
+    repro_steps: normalizeReproSteps(row.repro_steps),
     expected_behavior: row.expected_behavior ?? undefined,
     actual_behavior: row.actual_behavior ?? undefined,
     confidence: Number(row.confidence),
@@ -128,9 +141,7 @@ export async function getOpenTickets(): Promise<TicketRow[]> {
     summary: row.summary,
     type: row.type,
     suspected_area: row.suspected_area,
-    repro_steps: typeof row.repro_steps === 'string'
-      ? JSON.parse(row.repro_steps)
-      : row.repro_steps,
+    repro_steps: normalizeReproSteps(row.repro_steps),
     expected_behavior: row.expected_behavior ?? undefined,
     actual_behavior: row.actual_behavior ?? undefined,
     confidence: Number(row.confidence),
