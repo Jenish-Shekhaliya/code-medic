@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets (keep .env.example)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Build and output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE and editors
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs and debug
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Test and coverage
+coverage/
+.nyc_output/
+*.lcov
+
+# Cache and temp
+.cache/
+.temp/
+.tmp/
+*.tgz
+
+# Optional: LangGraph / LangSmith
+.langgraph/

@@ -1,0 +1,30 @@
+{
+  "name": "code-medic",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "db:setup": "tsx scripts/setup-database.ts",
+    "playground:support": "tsx src/playground/run-support-only.ts",
+    "playground:pm": "tsx src/playground/run-pm-only.ts",
+    "playground:backend": "tsx src/playground/run-backend-only.ts",
+    "playground:failure": "tsx src/playground/simulate-failure.ts"
+  },
+  "dependencies": {
+    "@langchain/anthropic": "^1.3.14",
+    "@langchain/core": "^0.3.0",
+    "@langchain/langgraph": "^0.2.0",
+    "@langchain/openai": "^0.3.0",
+    "dotenv": "^16.4.0",
+    "langchain": "^0.3.0",
+    "openai": "^4.77.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@langchain/langgraph-cli": "^1.1.0",
+    "tsx": "^4.19.0"
+  }
+}
