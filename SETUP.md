@@ -20,7 +20,24 @@ Edit `.env` and add:
 - `OPENAI_API_KEY`: Your OpenAI API key
 - `DATABASE_URL`: PostgreSQL connection string (optional, defaults to localhost)
 
-### 3. Setup Database
+### 3. Install and Start Redis
+
+Redis is required for the automated workflow queue:
+
+```bash
+# macOS
+brew install redis
+brew services start redis
+
+# Ubuntu/Debian
+sudo apt-get install redis-server
+sudo systemctl start redis
+
+# Docker
+docker run -d -p 6379:6379 redis:alpine
+```
+
+### 4. Setup Database
 
 Run the database setup script to create the required tables:
 
@@ -35,7 +52,35 @@ This creates:
 
 ## Usage
 
-### Create Support Tickets
+### 🚀 Automated Workflow (Recommended)
+
+Run the unified workflow that automatically processes tickets:
+
+```bash
+npm run workflow
+```
+
+This starts:
+- **Support Agent** - Interactive chat for creating tickets
+- **PM Worker** - Background processor that automatically analyzes and assigns tickets
+- **Queue System** - Manages jobs between agents
+
+**Example:**
+```
+You: Users can't login to the dashboard
+✅ Ticket Created! Ticket ID: #42
+⏳ Ticket queued for Product Manager analysis...
+
+🔄 Processing ticket #42...
+✅ Ticket #42 assigned to: backend
+   Priority: critical | Urgency: immediate
+```
+
+Type `stats` to see queue statistics, or `exit` to quit.
+
+### Alternative: Manual Mode
+
+#### Create Support Tickets
 
 Run the Support Agent to create tickets from customer messages:
 
@@ -49,7 +94,7 @@ This will:
 3. Create a structured ticket in the database
 4. Set status to `open`
 
-### Process Tickets (Product Manager)
+#### Process Tickets (Product Manager)
 
 Run the Product Manager Agent to analyze and assign tickets:
 
@@ -68,20 +113,6 @@ The PM agent will:
 - Assign to the appropriate team (backend/frontend/qa)
 - Update the ticket status to `assigned`
 
-## Example Workflow
-
-```bash
-# Terminal 1: Create a support ticket
-npm run playground:support
-# > "Users can't login to the dashboard"
-# Creates ticket #1 with status 'open'
-
-# Terminal 2: Analyze and assign the ticket
-npm run playground:pm
-# Choose option 1 (process all open tickets)
-# PM Agent assigns ticket #1 to 'backend' with priority 'high'
-```
-
 ## Project Structure
 
 ```
@@ -97,16 +128,24 @@ code-medic/
 │   │   └── ticket.ts         # Ticket type definitions
 │   ├── tools/
 │   │   └── database.tool.ts  # Database operations
+│   ├── queue/                # NEW: Queue system
+│   │   ├── config.ts         # Redis connection
+│   │   ├── types.ts          # Job types
+│   │   ├── ticketQueue.ts    # Queue management
+│   │   └── ticketWorker.ts   # Worker process
 │   ├── llm/
 │   │   └── openai.ts         # OpenAI client
 │   ├── memory/
 │   │   └── shortTerm.ts      # Conversation memory
 │   └── playground/           # Test scripts
+│       ├── run-workflow.ts   # NEW: Unified workflow
+│       └── run-worker.ts     # NEW: Standalone worker
 ├── scripts/
 │   ├── setup-database.ts     # DB initialization
 │   └── setup-database.sql    # SQL schema
 └── docs/
-    └── product-manager-agent.md  # PM Agent docs
+    ├── product-manager-agent.md  # PM Agent docs
+    └── workflow-guide.md         # NEW: Workflow documentation
 ```
 
 ## Available Agents
@@ -160,6 +199,22 @@ code-medic/
 
 ## Troubleshooting
 
+### Redis Connection Error
+
+**Error:** `connect ECONNREFUSED 127.0.0.1:6379`
+
+Make sure Redis is running:
+
+```bash
+# Check if Redis is running
+redis-cli ping
+# Should return: PONG
+
+# If not running:
+brew services start redis    # macOS
+sudo systemctl start redis   # Linux
+```
+
 ### Database Connection Error
 
 Make sure PostgreSQL is running and the connection string is correct in `.env`:
@@ -179,10 +234,26 @@ If tickets show no data, check that:
 2. The Support Agent successfully created tickets
 3. The ticket ID exists: use option 3 in `playground:pm` to view all tickets
 
+## Available Commands
+
+| Command | Description |
+|---------|-------------|
+| `npm run workflow` | 🚀 **Automated workflow** - Support Agent + PM Worker |
+| `npm run worker` | Start PM Agent worker only |
+| `npm run playground:support` | Support Agent only (manual mode) |
+| `npm run playground:pm` | PM Agent only (manual mode) |
+| `npm run db:setup` | Initialize database schema |
+
+## Learn More
+
+- **[Workflow Guide](docs/workflow-guide.md)** - Detailed guide on the automated workflow system
+- **[Product Manager Agent](docs/product-manager-agent.md)** - PM Agent documentation
+
 ## Next Steps
 
 1. ✅ Create support tickets using the Support Agent
-2. ✅ Process tickets using the Product Manager Agent
-3. 🚧 Implement Backend/Frontend Engineer agents
-4. 🚧 Build collaboration workflows between agents
-5. 🚧 Add real-time notifications and monitoring
+2. ✅ Automated queue-based workflow
+3. ✅ PM Agent automatically processes and assigns tickets
+4. 🚧 Implement Backend/Frontend Engineer agents
+5. 🚧 Build collaboration workflows between agents
+6. 🚧 Add real-time notifications and monitoring

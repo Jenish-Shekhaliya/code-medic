@@ -8,6 +8,8 @@
   },
   "scripts": {
     "db:setup": "tsx scripts/setup-database.ts",
+    "workflow": "tsx src/playground/run-workflow.ts",
+    "worker": "tsx src/playground/run-worker.ts",
     "playground:support": "tsx src/playground/run-support-only.ts",
     "playground:pm": "tsx src/playground/run-pm-only.ts",
     "playground:backend": "tsx src/playground/run-backend-only.ts",
@@ -18,7 +20,9 @@
     "@langchain/core": "^0.3.0",
     "@langchain/langgraph": "^0.2.0",
     "@langchain/openai": "^0.3.0",
+    "bullmq": "^5.67.3",
     "dotenv": "^16.4.0",
+    "ioredis": "^5.9.2",
     "langchain": "^0.3.0",
     "openai": "^4.77.0",
     "pg": "^8.13.0"
