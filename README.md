@@ -4,6 +4,16 @@
 
 Code Medic is an intelligent support automation system that uses AI agents to handle customer support tickets from creation to resolution. Built with LangChain, OpenAI, and BullMQ.
 
+## ⚠️ Project Context
+
+This repository is an **experimental learning project** created to understand the fundamentals of AI-agent workflows (ticket intake, triage, and routing).
+
+It is not intended as a production-grade system. The focus was learning architecture, prompt design, data flow, and orchestration patterns.
+
+## 🧠 Development Note
+
+This project was built with significant assistance from **Cursor** (AI pair programming). I intentionally used AI-assisted development to move faster and focus on system design, validation, and iteration rather than writing every line manually.
+
 ## ✨ Features
 
 - 🤖 **AI Support Agent** - Conversational ticket creation with automatic clarification
